@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Fast Food - Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Sarabun', sans-serif; margin: 0; padding: 0; background-color: #f0f2f5; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; padding-bottom: 80px; }
+        
+        /* การจัดการหน้า (Pages) */
+        .page { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* HEADER */
+        header { background: linear-gradient(135deg, #2c3e50, #3498db); color: white; padding: 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 1.8rem; }
+        
+        /* UI COMPONENTS */
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: 0.3s; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-primary:hover { background: #2980b9; transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 2px solid #3498db; color: #3498db; margin-top: 10px; }
+        .btn-outline:hover { background: #eaf6ff; }
+        
+        /* PAGE 1: Login & Register */
+        .auth-container { display: flex; justify-content: center; align-items: center; min-height: 80vh; }
+        .auth-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 420px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: 'Sarabun'; }
+
+        /* PAGE 2: Dashboard */
+        /* Section: Assessment Links (New Feature) */
+        .assessment-section { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .assessment-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; text-decoration: none; color: #333; border: 2px solid transparent; transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .assessment-card:hover { border-color: #3498db; transform: translateY(-5px); box-shadow: 0 8px 20px rgba(52, 152, 219, 0.15); }
+        .assessment-icon { font-size: 40px; margin-bottom: 10px; color: #e67e22; }
+        .assessment-card h3 { margin: 10px 0 5px; font-size: 1.1rem; }
+        .assessment-card p { font-size: 0.9rem; color: #777; margin: 0; }
+
+        /* Section: AI Planner */
+        .ai-section { background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; border-left: 6px solid #9b59b6; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        #chartContainer { width: 100%; max-width: 350px; margin: 20px auto; }
+
+        /* Section: Course List */
+        .category-header { display: flex; align-items: center; margin-top: 30px; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .category-header i { margin-right: 10px; font-size: 1.5rem; color: #2c3e50; }
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .course-card { background: white; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .course-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .course-banner { height: 120px; background: #ddd; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; }
+        .course-info { padding: 15px; }
+        .course-title { font-weight: bold; margin-bottom: 5px; font-size: 1.1rem; }
+        .course-tutor { color: #777; font-size: 0.9rem; }
+
+        /* PAGE 3: Course Detail */
+        .detail-container { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .back-btn { background: #ecf0f1; color: #2c3e50; width: auto; padding: 8px 20px; display: inline-block; margin-bottom: 20px; border-radius: 20px; cursor: pointer; font-weight: 600; }
+        .back-btn:hover { background: #bdc3c7; }
+        
+        .tutor-section { display: flex; gap: 30px; margin-top: 30px; padding-top: 30px; border-top: 1px solid #eee; }
+        .tutor-img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .tutor-info { flex: 1; }
+        .bio-box { background: #f9f9f9; padding: 20px; border-radius: 10px; margin-top: 15px; display: none; border-left: 4px solid #3498db; }
+        .price-highlight { font-size: 1.5rem; color: #e74c3c; font-weight: bold; margin: 15px 0; }
+        
+        @media (max-width: 600px) {
+            .assessment-section { grid-template-columns: 1fr; }
+            .tutor-section { flex-direction: column; align-items: center; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><i class="fas fa-graduation-cap"></i> Tutor Fast Food</h1>
+    </header>
+
+    <div class="container">
+
+        <div id="page1" class="page active">
+            <div class="auth-container">
+                <div id="loginForm" class="auth-box">
+                    <h2 style="text-align: center; margin-bottom: 30px;">เข้าสู่ระบบ</h2>
+                    <div class="form-group"><label>ชื่อผู้ใช้</label><input type="text" placeholder="Username"></div>
+                    <div class="form-group"><label>รหัสผ่าน</label><input type="password" placeholder="Password"></div>
+                    <button class="btn btn-primary" onclick="goToPage(2)">เข้าสู่ระบบ</button>
+                    <button class="btn btn-outline" onclick="toggleAuth('register')">สมัครสมาชิกใหม่</button>
+                </div>
+
+                <div id="registerForm" class="auth-box" style="display: none;">
+                    <h2 style="text-align: center; margin-bottom: 20px;">สมัครสมาชิก</h2>
+                    <div class="form-group"><label>ชื่อ</label><input type="text"></div>
+                    <div class="form-group"><label>นามสกุล</label><input type="text"></div>
+                    <div class="form-group"><label>เบอร์โทรติดต่อ</label><input type="tel"></div>
+                    <div class="form-group">
+                        <label>ระดับชั้นที่ศึกษา</label>
+                        <select>
+                            <option>มัธยมศึกษาตอนต้น (ม.1-3)</option>
+                            <option>มัธยมศึกษาตอนปลาย (ม.4-6)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>จุดประสงค์ในการเรียน</label>
+                        <input type="text" placeholder="เช่น สอบเข้ามหาวิทยาลัย, เพิ่มเกรดเฉลี่ย">
+                    </div>
+                    <button class="btn btn-primary" onclick="goToPage(2)">ลงทะเบียน</button>
+                    <button class="btn btn-outline" onclick="toggleAuth('login')">กลับไปหน้าเข้าสู่ระบบ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page2" class="page">
+            
+            <h2 style="margin-top: 0;">ยินดีต้อนรับสู่ Dashboard</h2>
+            <p style="color: #666; margin-bottom: 20px;">วางแผนและเลือกคอร์สเรียนที่เหมาะกับคุณ</p>
+
+            <div class="assessment-section">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScgNYB_qVWWcJDjmyUcDPj_0Z8Le2871cOCqG2Ql6w6hmizsg/viewform" target="_blank" class="assessment-card">
+                    <i class="fas fa-search assessment-icon" style="color: #e67e22;"></i>
+                    <h3>แบบทดสอบค้นหาอาชีพที่ใช่</h3>
+                    <p>ค้นหาตัวเองก่อนวางแผนเรียน</p>
+                </a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSc7neWhj83SebMSMNMvosab6e70VQ8tBgXv5rqmP09icQ4idA/viewform" target="_blank" class="assessment-card">
+                    <i class="fas fa-clipboard-check assessment-icon" style="color: #27ae60;"></i>
+                    <h3>เช็กความพร้อมก่อนเรียน</h3>
+                    <p>ประเมินพื้นฐานเพื่อเลือกคอร์ส</p>
+                </a>
+            </div>
+
+            <div class="ai-section">
+                <h3><i class="fas fa-robot"></i> AI วางแผนการเรียน</h3>
+                <div style="display: grid; gap: 10px; margin-top: 15px;">
+                    <div class="form-group">
+                        <label>อาชีพในฝัน:</label>
+                        <input type="text" id="careerInput" placeholder="เช่น หมอ, วิศวะ, บัญชี, นิเทศ">
+                    </div>
+                    <div class="form-group">
+                        <label>ความถนัดของคุณ (บอก AI):</label>
+                        <input type="text" id="skillInput" placeholder="เช่น ถนัดคำนวณ แต่อ่อนภาษา">
+                    </div>
+                    <button class="btn btn-primary" style="background: #9b59b6;" onclick="analyzePlan()">วิเคราะห์สัดส่วนเวลาเรียน</button>
+                </div>
+                
+                <div id="chartContainer">
+                    <canvas id="studyPlanChart"></canvas>
+                </div>
+            </div>
+
+            <h3><i class="fas fa-book-open"></i> เลือกรายวิชา</h3>
+            
+            <div class="category-header">
+                <i class="fas fa-atom"></i>
+                <h3>A-Level</h3>
+            </div>
+            <div class="course-grid">
+                <div class="course-card" onclick="openCourse('Math1', 'คณิตศาสตร์ 1 (A-Level)', 'อ.สมศักดิ์', 350, 'math')">
+                    <div class="course-banner" style="background: #e74c3c;"><i class="fas fa-calculator"></i></div>
+                    <div class="course-info">
+                        <div class="course-title">คณิตศาสตร์ประยุกต์ 1</div>
+                        <div class="course-tutor">โดย อ.สมศักดิ์</div>
+                    </div>
+                </div>
+                <div class="course-card" onclick="openCourse('Phy', 'ฟิสิกส์ (A-Level)', 'ดร.พงษ์', 400, 'phy')">
+                    <div class="course-banner" style="background: #f1c40f;"><i class="fas fa-atom"></i></div>
+                    <div class="course-info">
+                        <div class="course-title">ฟิสิกส์ A-Level</div>
+                        <div class="course-tutor">โดย ดร.พงษ์</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-header">
+                <i class="fas fa-comments"></i>
+                <h3>TGAT</h3>
+            </div>
+            <div class="course-grid">
+                <div class="course-card" onclick="openCourse('TGAT1', 'TGAT 1 การสื่อสารภาษาอังกฤษ', 'Kru Ploy', 300, 'eng')">
+                    <div class="course-banner" style="background: #3498db;"><i class="fas fa-language"></i></div>
+                    <div class="course-info">
+                        <div class="course-title">TGAT 1 Eng Communication</div>
+                        <div class="course-tutor">โดย Kru Ploy</div>
+                    </div>
+                </div>
+                <div class="course-card" onclick="openCourse('TGAT2', 'TGAT 2 การคิดอย่างมีเหตุผล', 'อ.วิชัย', 250, 'logic')">
+                    <div class="course-banner" style="background: #9b59b6;"><i class="fas fa-brain"></i></div>
+                    <div class="course-info">
+                        <div class="course-title">TGAT 2 Critical Thinking</div>
+                        <div class="course-tutor">โดย อ.วิชัย</div>
+                    </div>
+                </div>
+            </div>
+
+             <div class="category-header">
+                <i class="fas fa-user-md"></i>
+                <h3>TPAT</h3>
+            </div>
+            <div class="course-grid">
+                <div class="course-card" onclick="openCourse('TPAT1', 'TPAT 1 (กสพท)', 'ทีมแพทย์รุ่นพี่', 500, 'med')">
+                    <div class="course-banner" style="background: #2ecc71;"><i class="fas fa-stethoscope"></i></div>
+                    <div class="course-info">
+                        <div class="course-title">TPAT 1 ความถนัดแพทย์</div>
+                        <div class="course-tutor">โดย ทีมแพทย์รุ่นพี่</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="page3" class="page">
+            <div class="detail-container">
+                <div class="back-btn" onclick="goToPage(2)"><i class="fas fa-arrow-left"></i> กลับไปหน้าเลือกวิชา</div>
+                
+                <h1 id="courseTitle" style="color: #2c3e50;">ชื่อวิชา</h1>
+                
+                <div class="price-highlight">
+                    <i class="fas fa-tag"></i> ราคา: <span id="coursePrice">0</span> บาท/ชั่วโมง
+                </div>
+                
+                <button class="btn btn-primary" style="background: #27ae60; max-width: 300px;">
+                    <i class="fas fa-cart-plus"></i> สมัครเรียนคอร์สนี้
+                </button>
+
+                <div class="tutor-section">
+                    <img src="https://via.placeholder.com/200" alt="Tutor" class="tutor-img" id="tutorImage">
+                    <div class="tutor-info">
+                        <h3 id="tutorName" style="font-size: 1.5rem; margin-top: 0;">ชื่อติวเตอร์</h3>
+                        <p style="color: #555; line-height: 1.6;">
+                            ติวเตอร์ผู้เชี่ยวชาญที่มีประสบการณ์สอนมายาวนาน เน้นการปูพื้นฐานให้แน่นและเทคนิคการทำโจทย์ที่รวดเร็ว เข้าใจง่าย ไม่น่าเบื่อ
+                        </p>
+                        
+                        <div style="margin: 20px 0;">
+                            <strong><i class="fas fa-chalkboard-teacher"></i> วิชาที่สอน:</strong>
+                            <span id="courseSubject" style="background: #eee; padding: 2px 8px; border-radius: 4px;">-</span>
+                        </div>
+
+                        <button class="btn btn-outline" style="width: auto; padding: 8px 15px;" onclick="toggleBio()">
+                            <i class="fas fa-info-circle"></i> อ่านประวัติและผลงานเพิ่มเติม
+                        </button>
+                        
+                        <div id="moreBio" class="bio-box">
+                            <h4>ประวัติโดยสังเขป</h4>
+                            <ul style="padding-left: 20px;">
+                                <li>จบการศึกษาระดับปริญญาโท จากมหาวิทยาลัยชั้นนำ</li>
+                                <li>ประสบการณ์สอนมากกว่า 10 ปี</li>
+                                <li>เจ้าของเทคนิค "จำแม่น ไม่ต้องท่อง"</li>
+                                <li>ลูกศิษย์สอบติดคณะในฝันมากกว่า 1,000 คน</li>
+                            </ul>
+                            <p><strong>คติประจำใจ:</strong> "ไม่มีเด็กคนไหนไม่เก่ง มีแต่ยังไม่เจอวิธีที่ใช่"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Navigation System ---
+        function goToPage(pageNum) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + pageNum).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function toggleAuth(mode) {
+            if(mode === 'register') {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+            } else {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            }
+        }
+
+        // --- Course Detail Logic (Page 3) ---
+        function openCourse(id, title, tutor, price, type) {
+            document.getElementById('courseTitle').innerText = title;
+            document.getElementById('tutorName').innerText = tutor;
+            document.getElementById('coursePrice').innerText = price;
+            document.getElementById('courseSubject').innerText = title; // ใช้วิชาเดียวกับชื่อคอร์ส
+            
+            // เปลี่ยนรูปติวเตอร์ตามประเภทวิชา (Demo)
+            let imgUrl = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"; // Default
+            if(type === 'math') imgUrl = "https://cdn-icons-png.flaticon.com/512/3135/3135768.png";
+            if(type === 'phy') imgUrl = "https://cdn-icons-png.flaticon.com/512/3426/3426651.png";
+            if(type === 'eng') imgUrl = "https://cdn-icons-png.flaticon.com/512/3135/3135789.png";
+            
+            document.getElementById('tutorImage').src = imgUrl;
+
+            // รีเซ็ตการแสดงผลประวัติเพิ่มเติม
+            document.getElementById('moreBio').style.display = 'none';
+            goToPage(3);
+        }
+
+        function toggleBio() {
+            var bio = document.getElementById('moreBio');
+            bio.style.display = (bio.style.display === "block") ? "none" : "block";
+        }
+
+        // --- AI Mockup Logic (Page 2) ---
+        let myChart = null;
+        function analyzePlan() {
+            const career = document.getElementById('careerInput').value;
+            
+            if(!career) { alert('กรุณากรอกอาชีพที่อยากเป็นก่อนครับ'); return; }
+
+            // Logic จำลองการคำนวณ (Mockup)
+            let dataPoints = [20, 20, 20, 20, 20]; 
+            
+            if(career.includes('แพทย์') || career.includes('หมอ') || career.includes('พยาบาล')) {
+                dataPoints = [15, 25, 30, 20, 10]; // เน้นเคมี ชีวะ
+            } else if(career.includes('วิศว') || career.includes('สถาปัตย์')) {
+                dataPoints = [30, 35, 15, 5, 15]; // เน้นคณิต ฟิสิกส์
+            } else if(career.includes('บัญชี') || career.includes('บริหาร')) {
+                dataPoints = [40, 5, 5, 5, 45]; // เน้นคณิต อังกฤษ
+            } else if(career.includes('นิเทศ') || career.includes('อักษร')) {
+                dataPoints = [5, 5, 5, 5, 80]; // เน้นอังกฤษ ไทย สังคม (สมมติรวมในช่องสุดท้าย)
+            }
+
+            const ctx = document.getElementById('studyPlanChart').getContext('2d');
+            if(myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['คณิตศาสตร์', 'ฟิสิกส์', 'เคมี', 'ชีววิทยา', 'ภาษาอังกฤษ/ไทย/สังคม'],
+                    datasets: [{
+                        data: dataPoints,
+                        backgroundColor: ['#e74c3c', '#f1c40f', '#2ecc71', '#1abc9c', '#3498db']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        title: { display: true, text: 'สัดส่วนเวลาเรียนที่แนะนำสำหรับ: ' + career }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
